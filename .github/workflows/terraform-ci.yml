@@ -1,0 +1,57 @@
+name: Terraform CI - Lab 03 EC2
+
+on:
+  push:
+    paths:
+      - "terraform/**"
+      - "scripts/**"
+      - "website/**"
+      - ".github/workflows/terraform-ci.yml"
+  pull_request:
+    paths:
+      - "terraform/**"
+      - "scripts/**"
+      - "website/**"
+      - ".github/workflows/terraform-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar-lab03:
+    name: Validar Lab 03 - Terraform e Bash
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.16.5"
+
+      - name: Validar sintaxe Bash
+        run: bash -n ../scripts/user-data.sh
+
+      - name: Validar tamanho do User Data
+        run: test "$(wc -c < ../scripts/user-data.sh)" -le 16384
+
+      - name: Verificar versao
+        run: terraform version
+
+      - name: Verificar formatacao
+        run: terraform fmt -check -recursive
+
+      - name: Inicializar Terraform
+        run: terraform init -backend=false -input=false -lockfile=readonly
+
+      - name: Validar configuracao
+        run: terraform validate -no-color

@@ -1,0 +1,11 @@
+# Substituir pelos valores do ambiente autorizado.
+region    = "us-west-2"
+ami_id    = "ami-SUBSTITUIR"
+subnet_id = "subnet-SUBSTITUIR"
+
+instance_name          = "Web Server"
+instance_type          = "t3.micro"
+volume_size            = 8
+enable_http            = false
+http_cidr              = "0.0.0.0/0"
+termination_protection = true
